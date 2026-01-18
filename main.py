@@ -1,6 +1,12 @@
 import FreeSimpleGUI as pg
+import os
+import agenda_function
 
-my_agenda = []
+if os.path.exists('agenda.txt'):
+    my_agenda = agenda_function.open_agenda()
+else:
+    agenda_function.make_agenda()
+    my_agenda = agenda_function.open_agenda()
 
 # Element
 label_input = pg.Text("Input New Agenda: ")
@@ -21,13 +27,12 @@ window = pg.Window("MY AGENDA",
 
 while True:
     event, data = window.read()
-    print(event)
-    print(data)
+
     match event:
         case "key_add":
             # add agenda
             new_agenda = data["key_box_input"]
-            my_agenda.append(new_agenda)
+            my_agenda.append(new_agenda + '\n')
             window['key_list_agenda'].update(values=my_agenda)
         case "key_delete":
             # delete agenda
@@ -36,5 +41,10 @@ while True:
             window['key_list_agenda'].update(values=my_agenda)
         case "key_exit":
             # exit
+            agenda_function.save_agenda(my_agenda=my_agenda)
             break
+        case pg.WINDOW_CLOSED:
+            agenda_function.save_agenda(my_agenda=my_agenda)
+            break
+
 window.close()
